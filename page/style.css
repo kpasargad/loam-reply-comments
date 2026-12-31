@@ -1,0 +1,415 @@
+/* Passage highlight & comment extension. Uses Loam core tokens only. */
+
+::highlight(rc-comment) {
+  background-color: color-mix(in srgb, var(--signal-crema) 24%, transparent);
+  color: inherit;
+}
+
+::highlight(rc-active) {
+  background-color: color-mix(in srgb, var(--signal-crema) 40%, transparent);
+  color: inherit;
+}
+
+/* Desktop floating trigger pill */
+.rc-pill {
+  position: fixed;
+  z-index: 42;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  height: 32px;
+  padding: 0 12px 0 10px;
+  border-radius: var(--radius-pill, 999px);
+  border: 1px solid var(--paper-rule);
+  background: var(--paper-page);
+  color: var(--paper-ink);
+  box-shadow: var(--shadow-popover);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.rc-pill svg {
+  color: var(--paper-ink-2);
+  flex: none;
+}
+@media (hover: hover) {
+  .rc-pill:hover {
+    background: var(--paper-hover);
+  }
+}
+.rc-pill:active {
+  background: var(--paper-pressed);
+}
+.rc-pill:focus-visible {
+  outline: 2px solid var(--paper-ink);
+  outline-offset: 2px;
+}
+
+/* Desktop floating comment popover */
+.rc-pop {
+  position: fixed;
+  z-index: 44;
+  width: min(368px, calc(100vw - 24px));
+  box-sizing: border-box;
+  background: var(--paper-page);
+  color: var(--paper-ink);
+  border: 1px solid var(--paper-rule);
+  border-radius: var(--radius-lg, 18px);
+  box-shadow: var(--shadow-popover);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Shared quote & composer pieces inside desktop popover and phone advice card */
+.rc-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.rc-quote {
+  flex: 1;
+  min-width: 0;
+  padding: 2px 0 2px 10px;
+  border-inline-start: 2px solid var(--signal-crema);
+  color: var(--paper-ink-2);
+  font-size: 13px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.rc-close {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  border: 0;
+  border-radius: var(--radius-pill, 999px);
+  background: transparent;
+  color: var(--paper-ink-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+@media (pointer: coarse) {
+  .rc-close {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+  }
+}
+@media (hover: hover) {
+  .rc-close:hover {
+    background: var(--paper-hover);
+    color: var(--paper-ink);
+  }
+}
+
+.rc-input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 58px;
+  max-height: 140px;
+  resize: none;
+  border: 1px solid var(--paper-rule);
+  border-radius: var(--radius-md, 14px);
+  background: var(--paper-pane);
+  color: var(--paper-ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.4;
+  padding: 8px 10px;
+  outline: none;
+  overflow-y: auto;
+}
+@media (pointer: fine) {
+  .rc-input {
+    font-size: 14px;
+  }
+}
+.rc-input:focus {
+  border-color: var(--signal-crema);
+  box-shadow: 0 0 0 1px var(--signal-crema);
+}
+
+.rc-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.rc-hint {
+  flex: 1;
+  min-width: 0;
+  color: var(--paper-ink-3);
+  font-size: 11.5px;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rc-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+  flex: none;
+}
+
+.rc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: var(--radius-pill, 999px);
+  border: 0;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
+  white-space: nowrap;
+}
+@media (pointer: coarse) {
+  .rc-btn {
+    min-height: 44px;
+    height: 44px;
+  }
+}
+
+.rc-btn.rc-cancel {
+  background: transparent;
+  color: var(--paper-ink-2);
+}
+@media (hover: hover) {
+  .rc-btn.rc-cancel:hover {
+    background: var(--paper-hover);
+    color: var(--paper-ink);
+  }
+}
+
+.rc-btn.rc-add {
+  background: var(--latte-espresso);
+  color: var(--latte-espresso-ink);
+}
+@media (hover: hover) {
+  .rc-btn.rc-add:hover:not(:disabled) {
+    background: var(--latte-espresso-hover);
+  }
+}
+.rc-btn.rc-add:active:not(:disabled) {
+  background: var(--latte-espresso-pressed);
+}
+.rc-btn.rc-add:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Advice-slot bars above the composer */
+.rc-advice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 6px;
+  min-width: 0;
+}
+
+.rc-sel-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 6px 4px 12px;
+  border-radius: var(--radius-md, 14px);
+  background: var(--paper-pane);
+  border: 1px solid var(--paper-rule);
+  color: var(--paper-ink);
+}
+
+.rc-sel-preview {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--paper-ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rc-sel-go {
+  flex: none;
+  min-height: 40px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill, 999px);
+  border: 0;
+  background: var(--latte-espresso);
+  color: var(--latte-espresso-ink);
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 550;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.rc-compose-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-lg, 18px);
+  background: var(--paper-pane);
+  border: 1px solid var(--paper-rule);
+  color: var(--paper-ink);
+}
+
+.rc-notes-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.rc-notes-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.rc-notes-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill, 999px);
+  border: 1px solid var(--paper-rule);
+  background: var(--paper-pane);
+  color: var(--paper-ink-2);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+@media (pointer: coarse) {
+  .rc-notes-toggle {
+    min-height: 38px;
+  }
+}
+.rc-notes-toggle svg {
+  color: var(--paper-ink-3);
+  flex: none;
+}
+@media (hover: hover) {
+  .rc-notes-toggle:hover {
+    background: var(--paper-hover);
+    color: var(--paper-ink);
+  }
+}
+
+.rc-notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 180px;
+  overflow-y: auto;
+  padding: 8px;
+  border-radius: var(--radius-md, 14px);
+  background: var(--paper-pane);
+  border: 1px solid var(--paper-rule);
+}
+
+.rc-note-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.rc-note-jump {
+  flex: 1;
+  min-width: 0;
+  text-align: start;
+  border: 0;
+  border-radius: var(--radius-sm, 8px);
+  background: transparent;
+  padding: 4px 6px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+@media (hover: hover) {
+  .rc-note-jump:hover {
+    background: var(--paper-hover);
+  }
+}
+
+.rc-note-q {
+  font-size: 12px;
+  color: var(--paper-ink-3);
+  border-inline-start: 2px solid var(--signal-crema);
+  padding-inline-start: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rc-note-c {
+  font-size: 13px;
+  color: var(--paper-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rc-note-del {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  border: 0;
+  border-radius: var(--radius-pill, 999px);
+  background: transparent;
+  color: var(--paper-ink-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+@media (pointer: coarse) {
+  .rc-note-del {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+  }
+}
+@media (hover: hover) {
+  .rc-note-del:hover {
+    background: var(--paper-hover);
+    color: var(--paper-ink);
+  }
+}
